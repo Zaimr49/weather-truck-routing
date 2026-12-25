@@ -4,6 +4,10 @@
   "installCommand": "cd frontend && npm ci",
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/dist",
-  "functions": { "api/index.py": { "maxDuration": 60, "includeFiles": "backend/{config,routing}/**" } },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+  "functions": {
+    "api/*.py": {
+      "maxDuration": 60,
+      "includeFiles": "backend/{config,routing}/**"
+    }
+  }
 }

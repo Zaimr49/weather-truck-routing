@@ -2,6 +2,8 @@
 
 A React and Django app that compares three truck routes by the weather the truck will meet at each point, at the time it gets there, and recommends the safest one.
 
+**Live app:** https://weather-truck-routing-wheat-nine.vercel.app
+
 ## What it does
 
 1. Takes an origin, destination, departure time, load weight and checkpoint interval (10, 25 or 50 miles).
