@@ -1,4 +1,5 @@
 from datetime import timedelta
+from math import isfinite
 
 from django.core.cache import cache
 from django.conf import settings
@@ -13,16 +14,26 @@ from .services.planner import HEATMAP_HOURS, Trip, plan_trip
 from .services.weather import FORECAST_DAYS
 
 
+class FiniteFloatField(serializers.FloatField):
+    """Refuses NaN and infinity, which would slip past every comparison."""
+
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        if not isfinite(value):
+            self.fail("invalid")
+        return value
+
+
 class PlaceSerializer(serializers.Serializer):
-    lat = serializers.FloatField(min_value=-90, max_value=90)
-    lon = serializers.FloatField(min_value=-180, max_value=180)
+    lat = FiniteFloatField(min_value=-90, max_value=90)
+    lon = FiniteFloatField(min_value=-180, max_value=180)
 
 
 class PlanSerializer(serializers.Serializer):
     origin = PlaceSerializer()
     destination = PlaceSerializer()
     departure = serializers.DateTimeField()
-    loadLb = serializers.FloatField(min_value=0, max_value=80_000)
+    loadLb = FiniteFloatField(min_value=0, max_value=80_000)
     intervalMiles = serializers.ChoiceField(choices=[10, 25, 50])
 
     def validate_departure(self, value):

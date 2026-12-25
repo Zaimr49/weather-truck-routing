@@ -1,11 +1,11 @@
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.core.cache import cache
 from django.test import SimpleTestCase
 from django.utils import timezone
 
-from routing.services.http import UpstreamError
+from routing.services.http import UpstreamError, request_json
 from routing.services.routes import build_route
 from routing.services.weather import Forecast
 
@@ -47,7 +47,7 @@ class PlanApiTests(SimpleTestCase):
     def test_bad_input(self):
         past = (timezone.now() - timedelta(days=1)).isoformat()
         far = (timezone.now() + timedelta(days=40)).isoformat()
-        for change in ({"intervalMiles": 30}, {"loadLb": -5}, {"departure": past}, {"departure": far}, {"destination": CHICAGO}):
+        for change in ({"intervalMiles": 30}, {"loadLb": -5}, {"loadLb": "NaN"}, {"departure": past}, {"departure": far}, {"destination": CHICAGO}):
             with self.subTest(change=change):
                 response = self.post(**change)
                 self.assertEqual(response.status_code, 400)
@@ -58,3 +58,24 @@ class PlanApiTests(SimpleTestCase):
         response = self.post()
         self.assertEqual(response.status_code, 503)
         self.assertIn("routing service", response.json()["error"])
+
+
+class RetryTests(SimpleTestCase):
+    @staticmethod
+    def answer(status):
+        return Mock(status_code=status, ok=status < 400, json=lambda: {"status": status})
+
+    @patch("routing.services.http.time.sleep")
+    def test_a_brief_failure_is_retried_once(self, _):
+        with patch("routing.services.http.requests.request", side_effect=[self.answer(503), self.answer(200)]):
+            self.assertEqual(request_json("weather", "GET", "x"), {"status": 200})
+        with patch("routing.services.http.requests.request", side_effect=[self.answer(503)] * 2):
+            with self.assertRaises(UpstreamError):
+                request_json("weather", "GET", "x")
+
+    @patch("routing.services.http.requests.request")
+    def test_a_usage_limit_is_not_retried(self, request):
+        request.return_value = self.answer(429)
+        with self.assertRaisesMessage(UpstreamError, "limit"):
+            request_json("weather", "GET", "x")
+        self.assertEqual(request.call_count, 1)

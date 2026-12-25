@@ -1,4 +1,6 @@
 """One place for calls to outside services, so failures look the same everywhere."""
+import time
+
 import requests
 
 HEADERS = {"User-Agent": "weather-truck-routing/1.0 (github.com/Zaimr49/weather-truck-routing)"}
@@ -13,10 +15,17 @@ class UpstreamError(Exception):
 
 
 def request_json(service: str, method: str, url: str, **kwargs):
-    try:
-        response = requests.request(method, url, headers=HEADERS, timeout=25, **kwargs)
-    except requests.RequestException as error:
-        raise UpstreamError(f"The {service} service could not be reached. Please try again.") from error
+    # These are free public services that fail briefly now and then, so try twice.
+    for last_try in (False, True):
+        try:
+            response = requests.request(method, url, headers=HEADERS, timeout=20, **kwargs)
+        except requests.RequestException as error:
+            if last_try:
+                raise UpstreamError(f"The {service} service could not be reached. Please try again.") from error
+        else:
+            if response.status_code < 500 or last_try:
+                break
+        time.sleep(0.6)
     if response.status_code == 429:
         raise UpstreamError(f"The free {service} service is at its limit. Wait a minute and try again.", 429)
     if not response.ok:

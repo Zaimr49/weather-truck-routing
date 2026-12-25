@@ -60,6 +60,10 @@ class ForecastTests(SimpleTestCase):
         self.assertEqual(self.forecast.at(1200).rain_in_hr, 0.3)
         self.assertEqual(self.forecast.at(4000).rain_in_hr, 0)
 
+    def test_level_is_judged_on_the_number_shown(self):
+        weather = Forecast(0, wind=[24.96, 24.96], rain=[0, 0.004], snow=[0, 0.496]).at(1800)
+        self.assertEqual((weather.wind_mph, weather.rain_in_hr, weather.snow_in_hr), (25.0, 0.0, 0.5))
+
     def test_time_outside_the_forecast_is_an_error(self):
         with self.assertRaises(ValueError):
             self.forecast.at(9999)

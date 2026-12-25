@@ -49,7 +49,7 @@ Open http://localhost:5173. Run the tests with `python manage.py test` in `backe
 
 **Arrival times.** Each stretch of road keeps its own speed, so arrival times are not based on the trip average. They do not include rest stops or traffic.
 
-**Risk.** Each condition becomes a score from 0 to 4 in which whole numbers are the brief's thresholds. The worst condition sets the level. The heatmap uses the same function, so the map and the checkpoints agree.
+**Risk.** Each condition becomes a score from 0 to 4 in which whole numbers are the brief's thresholds. The worst condition sets the level. The heatmap uses the same function on a wider grid, so it shows the pattern around the route while the checkpoints give the exact spot.
 
 **Ranking.** Fewest Severe miles, then fewest High miles, then lowest average risk, then shortest time.
 
@@ -66,7 +66,8 @@ Open http://localhost:5173. Run the tests with `python manage.py test` in `backe
 ## Limits
 
 - The routing, weather and address services are free public ones with usage limits. Open-Meteo allows 600 places a minute, and one plan uses roughly 100 to 300. When a limit is reached, the app says so.
-- On long trips the weather grid is coarser than the checkpoint interval. The app shows the grid size under the checkpoint table.
+- Weather is read at each checkpoint, up to 240 per plan. Beyond that, nearby checkpoints share a forecast, and the app says so under the table.
+- Results depend on a forecast, which changes.
 - It does not check bridge heights or road-specific weight limits.
 
 Data: OpenStreetMap contributors, Valhalla, OSRM, Open-Meteo, Photon, OpenFreeMap.

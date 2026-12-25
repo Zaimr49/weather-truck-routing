@@ -14,6 +14,7 @@ HOUR = 3600
 BATCH = 100
 CACHE_SECONDS = 1800
 FORECAST_DAYS = 15
+EXACT = 0.01  # degrees, under a mile: in effect the place itself
 VARIABLES = "wind_speed_10m,rain,showers,snowfall"
 
 
@@ -35,7 +36,8 @@ class Forecast:
         # Wind is an instant value, so it is interpolated. Rain and snow are totals
         # for the hour *ending* at each timestamp, so 14:20 belongs to 15:00.
         j = ceil(x)
-        return Weather(wind, self.rain[j], self.snow[j])
+        # Rounded here, so the level is judged on exactly the numbers the driver sees.
+        return Weather(round(wind, 1), round(self.rain[j], 2), round(self.snow[j], 2))
 
 
 def _parse(place) -> Forecast:
@@ -52,8 +54,8 @@ def _parse(place) -> Forecast:
 
 def _fetch(cells, size, start_date, end_date) -> list[Forecast]:
     data = request_json("weather", "GET", f"{settings.OPEN_METEO_URL}/v1/forecast", params={
-        "latitude": ",".join(f"{row * size:.3f}" for row, _ in cells),
-        "longitude": ",".join(f"{col * size:.3f}" for _, col in cells),
+        "latitude": ",".join(f"{row * size:.4f}" for row, _ in cells),
+        "longitude": ",".join(f"{col * size:.4f}" for _, col in cells),
         "hourly": VARIABLES,
         "wind_speed_unit": "mph",
         "precipitation_unit": "inch",
@@ -84,8 +86,8 @@ def load_forecasts(cells, size: float, start: datetime, end: datetime) -> dict[t
     return found
 
 
-def choose_cell_size(points, budget: int, sizes=(0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5)):
-    """Finest grid that keeps the number of forecasts within the budget."""
+def choose_cell_size(points, budget: int, sizes=(EXACT, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5)):
+    """Finest grid within the budget. Mountains need it: weather differs a lot over a few miles."""
     for size in sizes:
         cells = {cell_of(p, size) for p in points}
         if len(cells) <= budget:

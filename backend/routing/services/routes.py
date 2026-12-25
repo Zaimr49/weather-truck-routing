@@ -207,7 +207,12 @@ def find_routes(origin, destination, load_lb: float) -> list[Route]:
                 raise UpstreamError("No truck route was found between these places.", 400) from error
             use_valhalla = False
     if not use_valhalla:
-        candidates = _osrm(origin, destination)
+        try:
+            candidates = _osrm(origin, destination)
+        except UpstreamError as error:
+            if error.status == 400:
+                raise UpstreamError("No truck route was found between these places.", 400) from error
+            raise
 
     if len(pick_distinct(candidates)) < ROUTE_COUNT:
         def detour(via):

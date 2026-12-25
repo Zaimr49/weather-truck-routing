@@ -83,15 +83,15 @@ export default memo(function RouteList({ plan, selected, focus, onSelectRoute, o
               <tr key={c.mile} className={c === focus ? 'on' : ''} onClick={() => onFocus(c)}>
                 <td><button onClick={() => onFocus(c)}>{Math.round(c.mile)}</button></td>
                 <td>{formatTime(c.eta)}</td>
-                <td>{Math.round(c.windMph)}</td>
+                <td>{c.windMph.toFixed(1)}</td>
                 <td>{c.rainInHr.toFixed(2)}</td>
-                <td>{c.snowInHr.toFixed(1)}</td>
+                <td>{c.snowInHr.toFixed(2)}</td>
                 <td><LevelTag level={c.level} />{c.loadRule && <small> by load</small>}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="hint">Wind in mph. Rain and snow in inches per hour. Weather is read from a grid about {plan.weatherGridMiles} miles wide.</p>
+        <p className="hint">Wind in mph. Rain and snow in inches per hour. {plan.weatherGridMiles < 2 ? 'Weather is read at each checkpoint.' : `This is a long trip, so weather is read from a grid about ${plan.weatherGridMiles} miles wide.`}</p>
       </section>
     </>
   )

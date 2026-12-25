@@ -13,6 +13,7 @@ HEATMAP_HOURS = 48
 # limit is 600 a minute and 10,000 a day, so the grids coarsen on long trips.
 CHECKPOINT_BUDGET = 240
 HEATMAP_BUDGET = 100
+HEATMAP_SIZES = (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5)
 
 
 @dataclass(frozen=True)
@@ -76,9 +77,9 @@ def score_route(route: Route, trip: Trip, forecast_at) -> dict:
             "lat": round(point[0], 5),
             "lon": round(point[1], 5),
             "eta": eta.isoformat(),
-            "windMph": round(weather.wind_mph, 1),
-            "rainInHr": round(weather.rain_in_hr, 3),
-            "snowInHr": round(weather.snow_in_hr, 2),
+            "windMph": weather.wind_mph,
+            "rainInHr": weather.rain_in_hr,
+            "snowInHr": weather.snow_in_hr,
             "level": risk.level.name,
             "score": risk.score,
             "cause": risk.cause,
@@ -168,7 +169,7 @@ def plan_trip(trip: Trip) -> dict:
     size, cells = choose_cell_size(marks, CHECKPOINT_BUDGET)
     forecasts = load_forecasts(cells, size, trip.departure, end)
     direct = haversine(trip.origin, trip.destination)
-    heat_size, heat_cells = choose_cell_size(corridor_points(routes, direct), HEATMAP_BUDGET)
+    heat_size, heat_cells = choose_cell_size(corridor_points(routes, direct), HEATMAP_BUDGET, HEATMAP_SIZES)
     heat_forecasts = load_forecasts(heat_cells, heat_size, trip.departure, end)
 
     def forecast_at(point, when):
