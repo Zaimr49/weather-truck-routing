@@ -9,5 +9,18 @@
       "maxDuration": 60,
       "includeFiles": "backend/{config,routing}/**"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "weather-truck-routing-wheat-nine.vercel.app"
+        }
+      ],
+      "destination": "https://drymile.vercel.app/$1",
+      "permanent": false
+    }
+  ]
 }

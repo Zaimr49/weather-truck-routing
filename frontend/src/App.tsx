@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { fetchPlan, type Checkpoint, type Plan, type TripInput } from './api'
 import ForecastSlider from './ForecastSlider'
+import RiskGuide from './RiskGuide'
 import RouteList from './RouteList'
 import RouteMap from './RouteMap'
 import TripForm from './TripForm'
@@ -40,11 +41,17 @@ export default function App() {
 
   const selected = plan?.routes.find((r) => r.id === selectedId)
   return (
-    <div className="app">
+    <div className={plan ? 'app planned' : 'app'}>
+      <header>
+        <img src="/icon.svg" alt="" width="28" height="28" />
+        <h1>Drymile</h1>
+        <p>Weather-aware truck routing</p>
+        <a href="https://github.com/Zaimr49/weather-truck-routing" target="_blank" rel="noopener">Source code</a>
+      </header>
       <aside>
-        <header><h1>Weather-Aware Truck Routing</h1></header>
-        <TripForm busy={busy} onSubmit={submit} />
+        <TripForm busy={busy} plan={plan} onSubmit={submit} />
         {error && <p className="error" role="alert">{error}</p>}
+        {!plan && <RiskGuide />}
         {plan && selected && (
           <RouteList plan={plan} selected={selected} focus={focus} onSelectRoute={selectRoute} onFocus={setFocus} />
         )}

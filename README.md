@@ -1,8 +1,8 @@
-# Weather-Aware Truck Routing
+# Drymile: weather-aware truck routing
 
 A React and Django app that compares three truck routes by the weather the truck will meet at each point, at the time it gets there, and recommends the safest one.
 
-**Live app:** https://weather-truck-routing-wheat-nine.vercel.app
+**Live app:** https://drymile.vercel.app
 
 ## What it does
 

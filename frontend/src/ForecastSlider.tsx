@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatTime } from './format'
+import Icon from './Icon'
 import { LEVEL_COLOR, LEVEL_NAME, LEVELS } from './risk'
 
 const HOURS_PER_SECOND = 4
@@ -16,7 +17,8 @@ export default function ForecastSlider({ hours, hour, onChange }: Props) {
     let position = hour >= last ? 0 : hour
     let before = performance.now()
     const tick = (now: number) => {
-      position = Math.min(last, position + ((now - before) / 1000) * HOURS_PER_SECOND)
+      // A frame's timestamp can be slightly earlier than the click, so never step backwards past 0.
+      position = Math.min(last, position + (Math.max(0, now - before) / 1000) * HOURS_PER_SECOND)
       before = now
       onChange(position)
       if (position >= last) setPlaying(false)
@@ -31,7 +33,7 @@ export default function ForecastSlider({ hours, hour, onChange }: Props) {
   const shown = new Date(Date.parse(hours[0]) + hour * 3_600_000)
   return (
     <div className="slider">
-      <button onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
+      <button aria-label={playing ? 'Pause' : 'Play the forecast'} onClick={() => setPlaying(!playing)}><Icon name={playing ? 'pause' : 'play'} /></button>
       <div className="slider-main">
         <div className="slider-label">
           <strong>{formatTime(shown)}</strong>

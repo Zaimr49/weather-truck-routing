@@ -95,7 +95,7 @@ export default function RouteMap({ plan, selectedId, hour, focus, onSelectRoute,
       const round = { 'line-cap': 'round', 'line-join': 'round' } as const
       instance.addLayer({ id: 'other-case', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#fff', 'line-width': 7 } })
       instance.addLayer({ id: 'other', type: 'line', source: 'routes', layout: round, paint: { 'line-color': levelColor, 'line-width': 4, 'line-opacity': 0.6 } })
-      instance.addLayer({ id: 'main-case', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#12302e', 'line-width': 11 } })
+      instance.addLayer({ id: 'main-case', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#17262a', 'line-width': 11 } })
       instance.addLayer({ id: 'main', type: 'line', source: 'routes', layout: round, paint: { 'line-color': levelColor, 'line-width': 6.5 } })
       instance.addLayer({ id: 'hit', type: 'line', source: 'routes', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 22 } })
       instance.addLayer({
@@ -105,7 +105,7 @@ export default function RouteMap({ plan, selectedId, hour, focus, onSelectRoute,
           'circle-color': levelColor, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.75,
         },
       })
-      instance.addLayer({ id: 'ends', type: 'circle', source: 'ends', paint: { 'circle-radius': 8, 'circle-color': '#fff', 'circle-stroke-color': '#12302e', 'circle-stroke-width': 4 } })
+      instance.addLayer({ id: 'ends', type: 'circle', source: 'ends', paint: { 'circle-radius': 8, 'circle-color': '#fff', 'circle-stroke-color': '#17262a', 'circle-stroke-width': 4 } })
 
       instance.on('click', (event) => {
         const box: [maplibregl.PointLike, maplibregl.PointLike] = [
@@ -196,7 +196,12 @@ export default function RouteMap({ plan, selectedId, hour, focus, onSelectRoute,
       .setLngLat([focus.lon, focus.lat])
       .setDOMContent(popupContent(focus))
       .addTo(map)
-    if (!map.getBounds().contains([focus.lon, focus.lat])) map.easeTo({ center: [focus.lon, focus.lat] })
+    // Keep the point clear of the edges, the slider and room for its popup.
+    const { x, y } = map.project([focus.lon, focus.lat])
+    const { clientWidth: width, clientHeight: height } = map.getContainer()
+    if (x < 20 || x > width - 20 || y < 20 || y > height - 230) {
+      map.easeTo({ center: [focus.lon, focus.lat], offset: [0, Math.min(0, 160 - height / 2)] })
+    }
     return () => {
       popup.remove()
     }
